@@ -1,0 +1,5 @@
+# Let Wic size the boot partition dynamically based on its contents
+# This is the original wic settings with size 100 removed
+part /boot --source bootimg-partition --ondisk mmcblk0 --fstype=vfat --label boot --active --align 4096
+
+part / --source rootfs --ondisk mmcblk0 --fstype=ext4 --label root --align 4096

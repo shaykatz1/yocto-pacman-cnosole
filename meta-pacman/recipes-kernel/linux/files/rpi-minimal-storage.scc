@@ -1,0 +1,4 @@
+define KFEATURE_DESCRIPTION "Remove unused Raspberry Pi storage subsystems"
+define KFEATURE_COMPATIBILITY all
+
+kconf non-hardware rpi-minimal-storage.cfg

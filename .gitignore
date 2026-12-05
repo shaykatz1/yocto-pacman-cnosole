@@ -1,0 +1,16 @@
+# Build artifacts
+/build/
+/build-*/
+/downloads/
+/sstate-cache/
+
+# External repositories
+/poky/
+/meta-raspberrypi/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+/.kas_shell_history

@@ -1,0 +1,26 @@
+header:
+  version: 23
+
+distro: pacman
+target: pacman-image
+
+repos:
+  poky:
+    url: https://git.yoctoproject.org/poky
+    branch: scarthgap
+    commit: 1397cd85032d1582fa4f2512a3f378d71ca39291
+    layers:
+      meta:
+      meta-poky:
+      meta-yocto-bsp:
+
+  pacman-project:
+    layers:
+      meta-pacman:
+
+local_conf_header:
+  shared-cache: |
+    DL_DIR = "${TOPDIR}/../downloads"
+    SSTATE_DIR = "${TOPDIR}/../sstate-cache"
+  production: |
+    EXTRA_IMAGE_FEATURES = ""

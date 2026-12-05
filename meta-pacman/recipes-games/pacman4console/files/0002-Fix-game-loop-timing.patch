@@ -1,0 +1,65 @@
+Replace legacy game loop timing with a monotonic clock.
+
+The original delay implementation compares only the
+millisecond component of the wall clock and ignores
+clock read failures.
+
+During Raspberry Pi 4 hardware testing, the game stopped
+updating character positions while keyboard input
+remained responsive.
+
+Replacing the original delay with a sleep-based loop
+resolved the observed freeze.
+
+Use CLOCK_MONOTONIC, check clock read results and sleep
+between input polls to avoid continuous busy waiting.
+
+Upstream-Status: Pending
+
+
+--- a/pacman.c
++++ b/pacman.c
+@@ -17,7 +17,6 @@
+ #include <stdlib.h>
+ #include <time.h>
+ #include <unistd.h>
+-#include <sys/timeb.h>
+ #include "pacman.h"
+ 
+ #define EXIT_MSG "Good bye!"
+@@ -229,16 +228,28 @@
+ * Description: Pause the game and still get keyboard input      *
+ ****************************************************************/
+ void Delay() {
++    struct timespec start, now;
++    long long elapsed_ms;
+ 
+-    //Needed to get time
+-    struct timeb t_start, t_current;
+-    ftime(&t_start);
++    if (clock_gettime(CLOCK_MONOTONIC, &start) != 0) {
++        ExitProgram("Failed to read monotonic clock");
++        return;
++    }
+ 
+-    //Slow down the game a little bit
+     do {
+-        GetInput();                 //Still get the input from keyboard
+-        ftime(&t_current);          //Update time and check if enough time has overlapped
+-    } while (abs(t_start.millitm - t_current.millitm) < SpeedOfGame);
++        GetInput();
++        usleep(5000);
++
++        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
++            ExitProgram("Failed to read monotonic clock");
++            return;
++        }
++
++        elapsed_ms =
++            ((long long)now.tv_sec - start.tv_sec) * 1000
++            + (now.tv_nsec - start.tv_nsec) / 1000000;
++
++    } while (elapsed_ms < SpeedOfGame);
+ }
+ 
+ /****************************************************************

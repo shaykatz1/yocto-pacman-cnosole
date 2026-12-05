@@ -1,0 +1,4 @@
+define KFEATURE_DESCRIPTION "Minimal storage support for QEMU"
+define KFEATURE_COMPATIBILITY all
+
+kconf non-hardware minimal-storage.cfg
